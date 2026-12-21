@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NosRift: Time-Space Chronicles</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141b30'/%3E%3Cpolygon points='32,8 52,32 32,56 12,32' fill='%232ce8f5' stroke='%23f5c542' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23ffffff'/%3E%3C/svg%3E"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="game-canvas"></canvas>
+
+      <!-- Hidden file input for Art Pack / Sprite Overrides -->
+      <input id="art-file-input" type="file" accept="image/*" multiple hidden />
+
+      <!-- TITLE / CLASS SELECT OVERLAY -->
+      <div id="title-screen" class="overlay-screen">
+        <div class="title-panel">
+          <div class="title-header">
+            <div class="title-badge">2.5D ANIME ACTION RPG</div>
+            <h1>NosRift: <span>Time-Space Chronicles</span></h1>
+            <p class="title-sub">
+              Choose your hero, awaken your radiant <strong>SP Card</strong>, and conquer endless Time-Space Rifts with your NosMate companion.
+            </p>
+            <div class="title-controls-row">
+              <label class="sp-preview-toggle">
+                <input id="title-sp-toggle" type="checkbox" checked />
+                <span>✨ Preview SP Card Wings</span>
+              </label>
+              <div id="title-wing-tier-wrap" class="wing-tier-control">
+                <span class="wing-tier-lbl">Wings</span>
+                <input id="title-wing-slider" class="wing-slider" type="range" min="1" max="15" value="15" />
+                <span id="title-wing-level-badge" class="wing-level-badge">+15</span>
+              </div>
+              <div id="title-wing-style-pills" class="wing-style-pills">
+                <button class="wing-pill active" type="button" data-wing-style="default">Class Default</button>
+                <button class="wing-pill" type="button" data-wing-style="angel">Angel</button>
+                <button class="wing-pill" type="button" data-wing-style="demon">Demon</button>
+                <button class="wing-pill" type="button" data-wing-style="fire">Fire</button>
+                <button class="wing-pill" type="button" data-wing-style="ice">Ice</button>
+              </div>
+              <button id="title-art-btn" class="btn-secondary" type="button">🎨 Load Custom Art Pack</button>
+              <span id="title-art-count" class="art-count-pill">Procedural Art</span>
+            </div>
+          </div>
+
+          <div id="class-cards" class="class-grid"></div>
+
+          <div class="controls-legend">
+            <span><b>LMB</b> Click-to-Move / Attack</span>
+            <span><b>WASD / Arrows</b> Direct Move</span>
+            <span><b>1-4 / RMB</b> Skills</span>
+            <span><b>Space</b> Dash (i-frames)</span>
+            <span><b>G</b> SP Card Transform</span>
+            <span><b>F</b> Potion</span>
+            <span><b>I / Tab</b> Inventory &amp; Anvil</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- IN-GAME HUD -->
+      <div id="hud-root" class="hud-layer hidden">
+        <!-- Top-Left: Player & NosMate Frames -->
+        <div class="hud-top-left">
+          <div class="panel-box player-frame">
+            <div class="player-frame-head">
+              <span id="hud-class-badge" class="class-pill">Swordsman</span>
+              <span id="hud-level" class="level-badge">Lv. 1</span>
+              <span id="hud-floor-room" class="floor-badge">TS Floor 1 — Room 1/3</span>
+            </div>
+            <div class="vital-row">
+              <span class="vital-lbl hp-lbl">HP</span>
+              <div class="bar-track">
+                <div id="hud-hp-fill" class="bar-fill hp-fill"></div>
+                <div id="hud-shield-fill" class="bar-fill shield-fill"></div>
+                <span id="hud-hp-text" class="bar-text">240 / 240</span>
+              </div>
+            </div>
+            <div class="vital-row">
+              <span class="vital-lbl mp-lbl">MP</span>
+              <div class="bar-track">
+                <div id="hud-mp-fill" class="bar-fill mp-fill"></div>
+                <span id="hud-mp-text" class="bar-text">90 / 90</span>
+              </div>
+            </div>
+            <div class="vital-row">
+              <span class="vital-lbl sp-lbl">SP</span>
+              <div class="bar-track">
+                <div id="hud-sp-fill" class="bar-fill sp-fill"></div>
+                <span id="hud-sp-text" class="bar-text">30 / 100</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-box pet-frame">
+            <div class="pet-head">
+              <span id="hud-pet-name">🐑 Woolly Ram</span>
+              <span id="hud-pet-status" class="pet-status">Ready</span>
+            </div>
+            <div class="bar-track pet-bar">
+              <div id="hud-pet-hp-fill" class="bar-fill pet-fill"></div>
+              <span id="hud-pet-hp-text" class="bar-text">120 / 120</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Top-Center: Boss Bar & Event Banner -->
+        <div class="hud-top-center">
+          <div id="boss-bar-wrap" class="panel-box boss-bar-wrap hidden">
+            <div class="boss-bar-head">
+              <span id="boss-name">Dark Kenko Warlord</span>
+              <span id="boss-phase-tag" class="boss-phase">PHASE 1</span>
+            </div>
+            <div class="bar-track boss-track">
+              <div id="boss-hp-fill" class="bar-fill boss-fill"></div>
+              <div class="boss-notch" title="Phase 2 Enrage (55%)"></div>
+              <span id="boss-hp-text" class="bar-text">1150 / 1150</span>
+            </div>
+          </div>
+
+          <div id="event-banner" class="event-banner hidden">
+            <div id="banner-title" class="banner-title"></div>
+            <div id="banner-sub" class="banner-sub"></div>
+          </div>
+        </div>
+
+        <!-- Top-Right: Minimap & Utility -->
+        <div class="hud-top-right">
+          <div class="panel-box minimap-box">
+            <div class="minimap-header">
+              <span id="hud-room-name">Sunlit Meadow</span>
+              <span id="hud-enemies-left" class="enemies-left">6 foes</span>
+            </div>
+            <canvas id="minimap-canvas" width="150" height="114"></canvas>
+            <div class="room-nodes">
+              <span id="node-r1" class="r-node active">1</span>
+              <span class="r-line"></span>
+              <span id="node-r2" class="r-node">2</span>
+              <span class="r-line"></span>
+              <span id="node-r3" class="r-node boss">☠</span>
+            </div>
+          </div>
+
+          <div class="utility-row">
+            <div class="panel-box gold-pill">🪙 <span id="hud-gold">80</span></div>
+            <button id="btn-inventory" class="btn-hud" type="button" title="Inventory & Upgrade Anvil (I)">🎒 [I]</button>
+            <button id="btn-art-pack" class="btn-hud" type="button" title="Load Custom PNG Sprites">🎨</button>
+            <button id="btn-mute" class="btn-hud" type="button" title="Toggle Sound">🔊</button>
+          </div>
+        </div>
+
+        <!-- Bottom-Center: Action Bar -->
+        <div class="hud-bottom-center">
+          <div class="panel-box action-bar">
+            <!-- Fairy Badge -->
+            <div id="hud-fairy-slot" class="mini-slot fairy-slot" title="Equipped Fairy">
+              <span id="hud-fairy-icon" class="slot-icon">🧚</span>
+              <span id="hud-fairy-pct" class="slot-sub">20%</span>
+            </div>
+
+            <!-- SP Card Transform Orb -->
+            <div class="sp-orb-wrap">
+              <button id="btn-sp-orb" class="sp-orb" type="button" title="Press G to Transform into SP Card (Requires 25 SP)">
+                <div id="sp-orb-fill" class="sp-orb-fill"></div>
+                <div class="sp-orb-content">
+                  <span class="sp-orb-key">G</span>
+                  <span id="sp-orb-label" class="sp-orb-label">SP</span>
+                </div>
+              </button>
+              <span id="sp-orb-upgrade" class="sp-orb-upgrade" title="Specialist Card Upgrade Level">+1</span>
+            </div>
+
+            <!-- Skills 1-4 -->
+            <div id="skill-slots" class="skill-slots"></div>
+
+            <div class="action-divider"></div>
+
+            <!-- Dash (Space) -->
+            <button id="btn-dash" class="skill-slot util-slot" type="button" title="Dash / Dodge Roll (Space) — Grants i-frames">
+              <span class="slot-key">Spc</span>
+              <span class="slot-icon">💨</span>
+              <div id="dash-cd-overlay" class="cd-overlay"></div>
+              <span id="dash-cd-text" class="cd-text"></span>
+            </button>
+
+            <!-- Potion (F) -->
+            <button id="btn-potion" class="skill-slot util-slot" type="button" title="Recovery Potion (F) — +45% HP & +35% MP">
+              <span class="slot-key">F</span>
+              <span class="slot-icon">🧪</span>
+              <span id="potion-count" class="potion-badge">3</span>
+              <div id="potion-cd-overlay" class="cd-overlay"></div>
+              <span id="potion-cd-text" class="cd-text"></span>
+            </button>
+          </div>
+
+          <!-- Skill Tooltip -->
+          <div id="skill-tooltip" class="skill-tooltip hidden"></div>
+
+          <!-- XP Bar -->
+          <div class="xp-bar-wrap">
+            <div id="hud-xp-fill" class="xp-fill"></div>
+            <span id="hud-xp-text" class="xp-text">Lv. 1 — 0 / 100 XP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- INVENTORY & UPGRADE ANVIL MODAL -->
+      <div id="inventory-modal" class="overlay-screen hidden">
+        <div class="panel-box modal-box inventory-box">
+          <div class="modal-head">
+            <div class="inv-tabs">
+              <button id="tab-gear" class="tab-btn active" type="button">⚔️ Gear &amp; Upgrade Anvil</button>
+              <button id="tab-art" class="tab-btn" type="button">🎨 Art Pack Overrides</button>
+            </div>
+            <div class="inv-head-right">
+              <span class="gold-inline">🪙 <b id="inv-gold">80</b> Gold</span>
+              <button id="btn-close-inv" class="btn-secondary" type="button">Close [I / Esc]</button>
+            </div>
+          </div>
+
+          <div id="inv-gear-view" class="inv-body">
+            <div class="inv-left">
+              <div class="stats-card" id="inv-stats"></div>
+              <h3 class="section-title">✨ Specialist Card &amp; Wings (+1 to +15)</h3>
+              <div id="inv-sp-panel" class="sp-upgrade-panel"></div>
+              <h3 class="section-title">Equipped Gear &amp; Upgrade Anvil (+0 to +7)</h3>
+              <div id="inv-equipped-list" class="equipped-list"></div>
+              <div id="anvil-feedback" class="anvil-feedback"></div>
+            </div>
+
+            <div class="inv-right">
+              <div class="bag-header">
+                <h3 class="section-title">Adventurer Bag (<span id="inv-bag-count">0</span>/16)</h3>
+                <span class="bag-hint">Click an item to inspect, equip, or salvage</span>
+              </div>
+              <div id="inv-bag-grid" class="bag-grid"></div>
+              <div id="inv-item-detail" class="item-detail-panel">
+                <p class="muted">Select an item from your bag to compare stats, equip, or salvage for Gold.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="inv-art-view" class="art-view hidden">
+            <div class="art-toolbar">
+              <p>
+                Drop PNG sprites anywhere on the window or pick files below to override procedural art at runtime
+                (e.g. <code>player_swordsman.png</code>, <code>enemy_seedle.png</code>, <code>boss_dark_kenko_warlord.png</code>).
+              </p>
+              <div class="art-actions">
+                <button id="inv-art-upload" class="btn-primary" type="button">📁 Select PNG Files</button>
+                <button id="inv-art-clear" class="btn-secondary" type="button">↺ Reset to Procedural</button>
+              </div>
+            </div>
+            <div id="art-key-list" class="art-key-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAUSE MODAL -->
+      <div id="pause-modal" class="overlay-screen hidden">
+        <div class="panel-box modal-box compact-modal">
+          <h2>⏸ Game Paused</h2>
+          <p class="muted">Take a breather in the Time-Space Rift.</p>
+          <div class="modal-actions">
+            <button id="btn-resume" class="btn-primary" type="button">Resume Game</button>
+            <button id="btn-pause-inv" class="btn-secondary" type="button">Open Inventory [I]</button>
+            <button id="btn-pause-title" class="btn-danger" type="button">Return to Class Select</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VICTORY MODAL -->
+      <div id="victory-modal" class="overlay-screen hidden">
+        <div class="panel-box modal-box compact-modal victory-box">
+          <div class="modal-kicker">TIME-SPACE CLEARED!</div>
+          <h2 id="victory-title">TS Floor 1 Conquered!</h2>
+          <p id="victory-stats" class="muted"></p>
+          <div class="modal-actions">
+            <button id="btn-next-floor" class="btn-primary" type="button">▶ Continue to Next TS Floor</button>
+            <button id="btn-collect-loot" class="btn-secondary" type="button">💎 Collect Remaining Loot</button>
+            <button id="btn-victory-title" class="btn-danger" type="button">Return to Class Select</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- DEFEAT MODAL -->
+      <div id="defeat-modal" class="overlay-screen hidden">
+        <div class="panel-box modal-box compact-modal defeat-box">
+          <div class="modal-kicker danger">TIME-SPACE FRACTURED</div>
+          <h2 id="defeat-title">You Fell in Battle</h2>
+          <p class="muted">Retry the current floor with full HP &amp; MP — all gear, level, and gold are preserved!</p>
+          <div class="modal-actions">
+            <button id="btn-retry-floor" class="btn-primary" type="button">↺ Retry Current Floor</button>
+            <button id="btn-defeat-title" class="btn-secondary" type="button">Return to Class Select</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
