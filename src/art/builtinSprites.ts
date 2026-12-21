@@ -8,6 +8,7 @@ import wildFoxUrl from '../assets/sprites/enemy_wild_fox.png';
 import mandraUrl from '../assets/sprites/enemy_mandra.png';
 import stoneBoingUrl from '../assets/sprites/enemy_stone_boing.png';
 import bossWarlordUrl from '../assets/sprites/boss_dark_kenko_warlord.png';
+import spArcherUrl from '../assets/sprites/sp_archer.png';
 
 export interface BuiltinSpriteDef {
   key: string;
@@ -25,6 +26,11 @@ export const BUILTIN_SPRITES: BuiltinSpriteDef[] = [
     key: 'player.archer',
     url: archerUrl,
     meta: { anchorX: 0.5, anchorY: 0.93, scale: 1.28, facingDefault: 'right' },
+  },
+  {
+    key: 'sp.archer',
+    url: spArcherUrl,
+    meta: { anchorX: 0.5, anchorY: 0.95, scale: 1.32, facingDefault: 'right' },
   },
   {
     key: 'player.mage',
