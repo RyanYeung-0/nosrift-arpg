@@ -1,6 +1,5 @@
 import type { SpriteMeta } from '../types';
 import swordsmanUrl from '../assets/sprites/player_swordsman.png';
-import archerUrl from '../assets/sprites/player_archer.png';
 import mageUrl from '../assets/sprites/player_mage.png';
 import petFoxUrl from '../assets/sprites/pet_fox.png';
 import seedleUrl from '../assets/sprites/enemy_seedle.png';
@@ -24,8 +23,8 @@ export const BUILTIN_SPRITES: BuiltinSpriteDef[] = [
   },
   {
     key: 'player.archer',
-    url: archerUrl,
-    meta: { anchorX: 0.5, anchorY: 0.93, scale: 1.28, facingDefault: 'right' },
+    url: spArcherUrl,
+    meta: { anchorX: 0.5, anchorY: 0.95, scale: 1.32, facingDefault: 'right' },
   },
   {
     key: 'sp.archer',
